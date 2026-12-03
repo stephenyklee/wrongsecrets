@@ -35,4 +35,13 @@ COPY .github/scripts/ /var/helpers
 COPY src/test/resources/alibabacreds.kdbx /var/helpers
 COPY src/test/resources/RSAprivatekey.pem /var/helpers
 
-CMD java -Xms128m -Xmx128m -Xss512k -jar -Dserver.port=$PORT -XX:MaxRAMPercentage=75 -XX:MinRAMPercentage=25 -Dspring.profiles.active=without-vault -Dspringdoc.swagger-ui.enabled=${SPRINGDOC_UI} -Dspringdoc.api-docs.enabled=${SPRINGDOC_DOC} application.jar
+# Install Aikido Zen firewall agent
+USER root
+RUN mkdir -p /opt/zen && \
+    wget -O /tmp/zen.tar.gz https://github.com/AikidoSec/firewall-java/releases/download/1.1.32/zen.tar.gz && \
+    tar -xzf /tmp/zen.tar.gz -C /opt/zen && \
+    rm /tmp/zen.tar.gz && \
+    chown -R wrongsecrets /opt/zen
+USER wrongsecrets
+
+CMD java -javaagent:/opt/zen/agent.jar -Xms128m -Xmx128m -Xss512k -jar -Dserver.port=$PORT -XX:MaxRAMPercentage=75 -XX:MinRAMPercentage=25 -Dspring.profiles.active=without-vault -Dspringdoc.swagger-ui.enabled=${SPRINGDOC_UI} -Dspringdoc.api-docs.enabled=${SPRINGDOC_DOC} application.jar
