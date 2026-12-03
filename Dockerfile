@@ -61,6 +61,14 @@ RUN rm -rf /var/run/secrets/kubernetes.io
 # RUN java -Xshare:dump -XX:SharedArchiveFile=application.jsa -XX:SharedClassListFile=application.classlist -Dspring.context.exit=onRefresh -cp application.jar
 
 RUN adduser -u 2000 -D wrongsecrets
+
+# Install Aikido Zen firewall agent
+RUN mkdir -p /opt/zen && \
+    wget -O /tmp/zen.tar.gz https://github.com/AikidoSec/firewall-java/releases/download/1.1.32/zen.tar.gz && \
+    tar -xzf /tmp/zen.tar.gz -C /opt/zen && \
+    rm /tmp/zen.tar.gz && \
+    chown -R wrongsecrets /opt/zen
+
 USER wrongsecrets
 
-CMD java -jar -XX:SharedArchiveFile=application.jsa -Dspring.profiles.active=$(echo ${SPRING_PROFILES_ACTIVE}) -Dspringdoc.swagger-ui.enabled=${SPRINGDOC_UI} -Dspringdoc.api-docs.enabled=${SPRINGDOC_DOC} -D application.jar
+CMD java -javaagent:/opt/zen/agent.jar -jar -XX:SharedArchiveFile=application.jsa -Dspring.profiles.active=$(echo ${SPRING_PROFILES_ACTIVE}) -Dspringdoc.swagger-ui.enabled=${SPRINGDOC_UI} -Dspringdoc.api-docs.enabled=${SPRINGDOC_DOC} -D application.jar
