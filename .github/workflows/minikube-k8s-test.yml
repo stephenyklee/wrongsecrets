@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Start minikube
-        uses: medyagh/setup-minikube@master
+        uses: medyagh/setup-minikube@60f8dfa26cc1764ba28b76c6b325e107124c6b7b # master
         with:
           minikube-version: 1.35.0
           driver: docker
