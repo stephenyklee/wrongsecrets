@@ -1,0 +1,37 @@
+.github/workflows/aikido-coverage.yml
+
+  
+name: Aikido Code Coverage
+
+on:
+  push:
+    branches: ["**"]
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests with coverage
+        run: npm test -- --coverage
+
+      - name: Upload coverage to Aikido
+        uses: AikidoSec/code-coverage-github-action@x.x.x
+        with:
+          file-paths: coverage/lcov.info
+          region: us
